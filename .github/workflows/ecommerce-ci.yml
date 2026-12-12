@@ -1,0 +1,56 @@
+name: E-commerce CI-CD Pipeline
+
+on:
+  push:
+    branches: [main, ecommerce-cicd]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Check application file
+        run: test -f ecommerce-app/index.html
+
+      - name: Test product listing
+        run: |
+          grep -q "Welcome to Online Shopping" ecommerce-app/index.html
+          grep -q "Laptop" ecommerce-app/index.html
+          grep -q "Mobile" ecommerce-app/index.html
+          grep -q "Headphones" ecommerce-app/index.html
+          echo "All e-commerce tests passed."
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website files
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ecommerce-app
+
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
