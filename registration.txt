@@ -1,0 +1,4 @@
+REGISTRATION MODULE
+Developer: Developer 2
+Feature: User Registration
+Status: Completed
